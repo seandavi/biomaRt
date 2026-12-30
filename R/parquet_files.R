@@ -124,7 +124,10 @@ NULL
   if (is.null(source)) {
     return(NULL)
   }
-  file.path(path.expand(source), basename(.parquetReleases[[release]]$repo))
+  file.path(
+    normalizePath(source, winslash = "/", mustWork = FALSE),
+    basename(.parquetReleases[[release]]$repo)
+  )
 }
 
 .parquetIndex <- function(release) {

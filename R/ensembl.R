@@ -160,7 +160,10 @@ listEnsemblArchives <- function(fetch = TRUE) {
     if (martBackend(mart) != "http") {
       return(.listMarts(mart = mart, ensemblRedirect = TRUE))
     }
-  } else if (.backendOption() != "http") {
+  } else if (
+    .backendOption() != "http" &&
+      (is.null(version) || version %in% ensembl_versions$version)
+  ) {
     host <- .constructEnsemblURL(version = version, GRCh = GRCh)
     if (!is.null(.parquetRelease(host))) {
       return(.listMarts(

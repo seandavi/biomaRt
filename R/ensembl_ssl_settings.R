@@ -3,7 +3,14 @@
   if (!file.exists(file.path(cache, "BiocFileCache.sqlite"))) {
     return(list())
   }
-  bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+  ## a cache we can't open holds no settings we could use
+  bfc <- tryCatch(
+    BiocFileCache::BiocFileCache(cache, ask = FALSE),
+    error = function(e) NULL
+  )
+  if (is.null(bfc)) {
+    return(list())
+  }
   if (.checkInCache(bfc, hash = "ensembl-ssl-settings-httr2")) {
     settings <- .readFromCache(bfc, "ensembl-ssl-settings-httr2")
     if (length(settings) > 0L) {

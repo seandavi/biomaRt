@@ -474,6 +474,7 @@ bm_types <- function(path) {
 ## Can the tables answer this query? Sequences, and a few filters, come from
 ## other datasets, and the variation tables are too large to include.
 .parquetCovers <- function(mart, attributes, filters) {
+  .checkBackend(mart)
   if (!.usesParquet(mart)) {
     return(FALSE)
   }

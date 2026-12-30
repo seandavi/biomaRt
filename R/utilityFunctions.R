@@ -116,7 +116,7 @@
         ## convert " to ' to avoid truncating the query string
         val <- gsub(x = val, pattern = "\"", replacement = "'", fixed = TRUE)
         ## a bare & or < is invalid XML; leave entities the user wrote alone
-        val <- gsub("&(?!#?\\w+;)", "&amp;", val, perl = TRUE)
+        val <- gsub("&(?!(amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);)", "&amp;", val, perl = TRUE)
         val <- gsub("<", "&lt;", val, fixed = TRUE)
         val <- paste0('" value = "', val, '" ')
       }
@@ -288,8 +288,7 @@
   hostURLsep = "?",
   fullXmlQuery,
   quote = "\"",
-  numAttributes,
-  refetch = TRUE
+  numAttributes
 ) {
   ## we expect only a character vector of length 1
   if (!is.character(postRes) || length(postRes) != 1L) {
@@ -317,19 +316,6 @@
       check.names = FALSE
     ),
     error = function(e) {
-      if (!refetch) {
-        ## a stray quote; the HTML version would also be all character
-        return(read.table(
-          text = postRes,
-          sep = "\t",
-          header = TRUE,
-          quote = "",
-          comment.char = "",
-          colClasses = "character",
-          na.strings = character(),
-          check.names = FALSE
-        ))
-      }
       ## if the error relates to number of element, try reading HTML version
       if (!grepl(x = e, pattern = "line [0-9]+ did not have [0-9]+ elements")) {
         stop(e)

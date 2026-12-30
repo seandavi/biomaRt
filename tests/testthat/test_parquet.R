@@ -237,6 +237,11 @@ test_that("a stray quote in a value doesn't send the query to the server", {
     quote = "\""
   )
   expect_equal(res$symbol, "it's 5\" long")
+  ## nor does it swallow the rows after it
+  expect_equal(
+    nrow(getBM(c("symbol", "ensembl_gene_id"), mart = useMart("ensembl", ds))),
+    3
+  )
 })
 
 test_that("exon queries use the small table when it has the columns", {
@@ -276,7 +281,7 @@ test_that("values with special characters are valid XML", {
   local_parquet()
   mart <- useMart("ensembl", ds)
   expect_equal(
-    nrow(getBM("ensembl_gene_id", "symbol", c("A&B", "<x>"), mart)),
+    nrow(getBM("ensembl_gene_id", "symbol", c("A&B", "&B;", "<x>"), mart)),
     0
   )
   expect_match(
@@ -295,6 +300,19 @@ test_that("a local release works without a results cache", {
   expect_equal(listEnsembl()$version[1], "Ensembl Genes 116")
   expect_equal(listEnsembl(version = 116)$version[1], "Ensembl Genes 116")
   expect_false(dir.exists(cache))
+})
+
+test_that("a strict mart never falls back when the files change", {
+  local_parquet()
+  mart <- useMart("ensembl", ds)
+  other <- withr::local_tempdir()
+  dir.create(file.path(other, "ensembl-116"))
+  writeLines(
+    '{"files":[{"path":"x","size":1,"sha256":"x"}]}',
+    file.path(other, "ensembl-116", "index.json")
+  )
+  withr::local_options(biomaRt.parquet_source = other)
+  expect_error(getBM("ensembl_gene_id", mart = mart), "no Parquet files")
 })
 
 test_that("tables are cached beside the results cache, not in it", {

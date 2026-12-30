@@ -1188,9 +1188,8 @@ getBM <- function(
       result <- .processResults(
         .queryParquet(mart, fullXmlQuery),
         mart = mart,
-        quote = quote,
-        numAttributes = length(attributes),
-        refetch = FALSE
+        quote = "", # quotes in our own text are part of the values
+        numAttributes = length(attributes)
       )
     } else if (file.exists(tf)) {
       result <- readRDS(tf)
