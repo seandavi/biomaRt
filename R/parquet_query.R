@@ -465,7 +465,7 @@ bm_types <- function(path) {
 }
 
 ## Can the tables answer this query? Sequences, and a few filters, come from
-## other datasets that only the server has.
+## other datasets, and the variation tables are too large to include.
 .parquetCovers <- function(mart, attributes, filters) {
   if (!.usesParquet(mart)) {
     return(FALSE)
@@ -473,9 +473,10 @@ bm_types <- function(path) {
   ds <- .parquetDataset(mart)
   a <- ds$attrs[ds$attrs$name %in% tolower(attributes), ]
   f <- ds$filters[ds$filters$internalName %in% filters, ]
+  absent <- function(x) !x$tableConstraint %in% c("", "main", names(ds$types))
   elsewhere <- c(
-    a$internalName[a$foreign],
-    f$internalName[f$pointerDataset != "" & f$pointerFilter != ""]
+    a$internalName[a$foreign | absent(a)],
+    f$internalName[(f$pointerDataset != "" & f$pointerFilter != "") | absent(f)]
   )
   if (length(elsewhere) == 0) {
     return(TRUE)

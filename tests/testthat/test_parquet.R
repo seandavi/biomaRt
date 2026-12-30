@@ -54,7 +54,8 @@ local({
     "score",
     "ensembl_exon_id",
     "cds_start",
-    "gene_exon"
+    "gene_exon",
+    "variant"
   )
   label <- c(
     "Gene ID",
@@ -62,7 +63,8 @@ local({
     "Score",
     "Exon ID",
     "CDS start",
-    "Exon sequence"
+    "Exon sequence",
+    "Variant"
   )
   gz(
     paste0("attributes.", ds, ".txt"),
@@ -130,6 +132,7 @@ local({
         "",
         'pointerDataset="hsapiens_genomic_sequence" pointerInterface="default" pointerAttribute="gene_exon"'
       ),
+      attribute(a[7], label[7], "too_large__dm", "name", "transcript_key"),
       "</AttributeCollection></AttributeGroup></AttributePage></DatasetConfig>"
     )
   )
@@ -284,6 +287,7 @@ test_that("\"parquet\" raises an error for what the files don't cover", {
     getBM("gene_exon", "ensembl_gene_id", "G1", mart),
     "do not cover 'gene_exon'"
   )
+  expect_error(getBM("variant", mart = mart), "do not cover 'variant'")
   expect_error(
     getLDS(
       "ensembl_gene_id",
