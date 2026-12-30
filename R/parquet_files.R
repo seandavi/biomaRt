@@ -176,6 +176,15 @@ NULL
   paste0(sub("[/\\\\]+$", "", .biomartCacheLocation()), "-tables")
 }
 
+## BiocFileCache fails when another session creates the same cache at the same
+## moment. By then the cache exists, so a second try opens it.
+.openTableCache <- function() {
+  open <- function(e) {
+    BiocFileCache::BiocFileCache(.parquetCacheLocation(), ask = FALSE)
+  }
+  tryCatch(open(), error = open)
+}
+
 ## Files are cached under their checksum, so a new build only downloads what
 ## changed. Parallel sessions may download the same file twice, but the rename
 ## is atomic and the bytes are the same, so neither sees a partial file.
@@ -187,7 +196,7 @@ NULL
   if (isTRUE(.parquetMemo[[dest]]) && file.exists(dest)) {
     return(dest)
   }
-  bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+  bfc <- .openTableCache()
   known <- nrow(bfcquery(bfc, sha256, field = "rname", exact = TRUE)) > 0
   intact <- function(file) {
     file.exists(file) && identical(unname(tools::sha256sum(file)), sha256)
