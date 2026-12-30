@@ -12,7 +12,7 @@
 #' `biomartCacheClear(tables = TRUE)` to delete them.
 #'
 #' Available datasets are human, mouse, rat, zebrafish, *Drosophila*,
-#' *C. elegans* and yeast in Ensembl 116, and human on GRCh37 as of Ensembl 113.
+#' *C. elegans* and yeast in Ensembl 116, and human on GRCh37 as of Ensembl 111.
 #' Requests to `www.ensembl.org`, its mirrors and `jun2026.archive.ensembl.org`
 #' use the first group; requests to `grch37.ensembl.org` use the second.
 #' Sequences and [getLDS()] still need Ensembl's server.
@@ -27,7 +27,7 @@
 #'   an error, never a reason to switch.}
 #'   \item{`biomaRt.parquet_source`}{A directory with a local copy of the files,
 #'   for use without internet access. It holds one folder per release, named as
-#'   on Hugging Face: `ensembl-116`, `ensembl-grch37-113`.}
+#'   on Hugging Face: `ensembl-116`, `ensembl-grch37-111`.}
 #' }
 #'
 #' @examplesIf interactive()
@@ -58,10 +58,10 @@ NULL
     commit = "71d55f7c62fc42ea13614760c9edf51979968294",
     index = "08e7926f35a65a86e24047fe2b60986dc6ee884a285c5d64a56fb172b4eafd71"
   ),
-  "grch37-113" = list(
-    repo = "Bioconductor/ensembl-grch37-113",
-    commit = "COMMIT_37",
-    index = "INDEX_37"
+  "grch37-111" = list(
+    repo = "Bioconductor/ensembl-grch37-111",
+    commit = "a9fd9636f365ed87be637b79e5969a960ba45cf7",
+    index = "230bfb57963615f6830583f3d74af0760c36725defe84748f006a5f2ac56cca5"
   )
 )
 
@@ -70,7 +70,7 @@ NULL
   "useast.ensembl.org" = "116",
   "asia.ensembl.org" = "116",
   "jun2026.archive.ensembl.org" = "116",
-  "grch37.ensembl.org" = "grch37-113"
+  "grch37.ensembl.org" = "grch37-111"
 )
 
 ## Parsed indexes and dataset configurations, for this session.

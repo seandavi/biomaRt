@@ -5,7 +5,7 @@ NEW FEATURES
 
  o Queries on the Ensembl gene marts no longer need a BioMart server for human,
  mouse, rat, zebrafish, Drosophila, C. elegans and yeast (Ensembl 116) and for
- human on GRCh37. biomaRt downloads the tables a query needs, once, and answers
+ human on GRCh37 (Ensembl 111). biomaRt downloads the tables a query needs, once, and answers
  from them. Existing code works unchanged. This is experimental; see
  `?"parquet-backend"`, and set `options(biomaRt.backend = "http")` to turn it off.
  o `biomartCacheClear()` has gained a `tables` argument.

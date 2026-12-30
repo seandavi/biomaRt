@@ -374,7 +374,7 @@ test_that("the backend option is checked, and \"http\" ignores the files", {
       "https://grch37.ensembl.org:443/biomart/martservice?redirect=no",
       "auto"
     ),
-    "grch37-113"
+    "grch37-111"
   )
 })
 
