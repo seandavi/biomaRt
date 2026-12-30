@@ -170,7 +170,7 @@ NULL
 ## Tables live beside the query cache, not in it: biomartCacheClear() is a
 ## common fix for a bad query and shouldn't cost a large download.
 .parquetCacheLocation <- function() {
-  paste0(.biomartCacheLocation(), "-tables")
+  paste0(sub("[/\\\\]+$", "", .biomartCacheLocation()), "-tables")
 }
 
 ## Files are cached under their checksum, so a new build only downloads what
@@ -186,7 +186,14 @@ NULL
   }
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
   known <- nrow(bfcquery(bfc, sha256, field = "rname", exact = TRUE)) > 0
-  if (known && file.exists(dest)) {
+  intact <- function(file) {
+    file.exists(file) && identical(unname(tools::sha256sum(file)), sha256)
+  }
+  ## a session that was killed may have left a complete, unregistered file
+  if (if (known) file.exists(dest) else intact(dest)) {
+    if (!known) {
+      bfcadd(bfc, rname = sha256, fpath = dest, action = "asis")
+    }
     assign(dest, TRUE, envir = .parquetMemo)
     return(dest)
   }
@@ -229,7 +236,7 @@ NULL
       )
     }
   )
-  if (!identical(unname(tools::sha256sum(part)), sha256)) {
+  if (!intact(part)) {
     stop(
       "The download of ",
       url,
@@ -237,7 +244,8 @@ NULL
       call. = FALSE
     )
   }
-  if (!file.rename(part, dest) && !file.exists(dest)) {
+  ## Windows can't replace a file another session has open, but then it's there
+  if (!suppressWarnings(file.rename(part, dest)) && !intact(dest)) {
     stop("Could not write to ", cache, call. = FALSE)
   }
   if (!known) {

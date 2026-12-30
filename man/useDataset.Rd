@@ -17,7 +17,9 @@ debugging}
 
 \item{useCache}{If \code{useCache = TRUE} (the default) biomaRt will try to store
 successful query results on disk, and will load these if a query is run
-again, rather than contacting the upstream server.}
+again, rather than contacting the upstream server. Queries answered from
+downloaded tables (see \link{parquet-backend}) are not stored this way: the tables
+are kept regardless of \code{useCache}.}
 }
 \description{
 This function selects a dataset and updates the Mart object

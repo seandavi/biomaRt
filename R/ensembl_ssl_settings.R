@@ -1,5 +1,8 @@
 .getEnsemblSSL <- function() {
   cache <- .biomartCacheLocation()
+  if (!dir.exists(cache)) {
+    return(list())
+  }
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
   if (.checkInCache(bfc, hash = "ensembl-ssl-settings-httr2")) {
     settings <- .readFromCache(bfc, "ensembl-ssl-settings-httr2")

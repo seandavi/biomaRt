@@ -17,7 +17,9 @@ debugging purposes}
 
 \item{useCache}{If \code{useCache = TRUE} (the default) biomaRt will try to store
 successful query results on disk, and will load these if a query is run
-again, rather than contacting the upstream server.}
+again, rather than contacting the upstream server. Queries answered from
+downloaded tables (see \link{parquet-backend}) are not stored this way: the tables
+are kept regardless of \code{useCache}.}
 
 \item{pattern}{Character vector defining the regular expression
 (\link[base:regex]{regex}) to be used for the search.  If left blank the

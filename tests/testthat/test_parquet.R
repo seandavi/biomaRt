@@ -272,6 +272,36 @@ test_that("filter values never reach the SQL as code", {
   }
 })
 
+test_that("values with special characters are valid XML", {
+  local_parquet()
+  mart <- useMart("ensembl", ds)
+  expect_equal(
+    nrow(getBM("ensembl_gene_id", "symbol", c("A&B", "<x>"), mart)),
+    0
+  )
+  expect_match(
+    .createFilterXMLchunk(list(symbol = "A&B &lt;"), mart),
+    "A&amp;B &lt;",
+    fixed = TRUE
+  )
+})
+
+test_that("a local release works without a results cache", {
+  local_parquet()
+  cache <- file.path(withr::local_tempdir(), "unused")
+  withr::local_envvar(BIOMART_CACHE = cache)
+  mart <- useEnsembl("genes", ds)
+  expect_equal(nrow(getBM("ensembl_gene_id", mart = mart)), 3)
+  expect_equal(listEnsembl()$version[1], "Ensembl Genes 116")
+  expect_equal(listEnsembl(version = 116)$version[1], "Ensembl Genes 116")
+  expect_false(dir.exists(cache))
+})
+
+test_that("tables are cached beside the results cache, not in it", {
+  withr::local_envvar(BIOMART_CACHE = "/some/cache/")
+  expect_equal(.parquetCacheLocation(), "/some/cache-tables")
+})
+
 test_that("\"parquet\" raises an error for what the files don't cover", {
   local_parquet()
   expect_error(
@@ -297,6 +327,19 @@ test_that("\"parquet\" raises an error for what the files don't cover", {
     ),
     "linked datasets"
   )
+  other <- mart
+  other@backend <- "http"
+  for (m in list(list(mart, other), list(other, mart))) {
+    expect_error(
+      getLDS(
+        "ensembl_gene_id",
+        mart = m[[1]],
+        attributesL = "ensembl_gene_id",
+        martL = m[[2]]
+      ),
+      "linked datasets"
+    )
+  }
   expect_error(.submitQueryXML("x", "y", list()))
 })
 
@@ -351,7 +394,21 @@ test_that("downloads are verified, and cached by checksum", {
   expect_equal(readBin(path, "raw", 10), body)
   rm(list = path, envir = .parquetMemo) # as in a new session
   expect_equal(.fetchParquetFile("116", "f", sha), path)
+  ## a file that was never registered is adopted if intact, replaced if not
+  forget <- function() {
+    rm(list = path, envir = .parquetMemo)
+    bfc <- BiocFileCache::BiocFileCache(.parquetCacheLocation(), ask = FALSE)
+    file.copy(path, keep <- tempfile())
+    BiocFileCache::bfcremove(bfc, BiocFileCache::bfcquery(bfc, sha)$rid)
+    file.copy(keep, path)
+  }
+  forget()
+  expect_equal(.fetchParquetFile("116", "f", sha), path)
   expect_equal(calls, 2)
+  forget()
+  writeLines("partial", path)
+  expect_equal(readBin(.fetchParquetFile("116", "f", sha), "raw", 10), body)
+  expect_equal(calls, 3)
   expect_message(biomartCacheInfo(), "Ensembl tables")
   suppressMessages(biomartCacheClear(tables = TRUE))
   expect_false(file.exists(path))

@@ -27,7 +27,10 @@ leaves <- function(doc, page, tag, more = "") {
 }
 
 bm_dataset <- function(config, types) {
-  doc <- xml2::read_xml(config)
+  ## cached files have no .gz extension for xml2 to go by
+  con <- gzfile(config, "rb")
+  on.exit(close(con))
+  doc <- xml2::read_xml(con)
   root <- xml2::xml_root(doc)
   name <- attr_of(root, "dataset")
   fields <- c(
@@ -252,7 +255,11 @@ bm_plan <- function(ds, xml, src) {
       if (!bin) {
         e <- sprintf("lower(%s)", e)
       }
-      lit <- quote_sql(if (bin) vals else tolower(vals))
+      lit <- quote_sql(vals)
+      ## in DuckDB on both sides: R's tolower() depends on the locale
+      if (!bin) {
+        lit <- sprintf("lower(%s)", lit)
+      }
     }
     op <- if (op %in% c("", "in", "IN")) "=" else op
     if (!tolower(op) %in% c("=", "!=", "<", ">", "<=", ">=", "like")) {

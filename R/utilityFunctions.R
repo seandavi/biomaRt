@@ -115,6 +115,9 @@
         val <- paste0(values[[filter]], collapse = ",")
         ## convert " to ' to avoid truncating the query string
         val <- gsub(x = val, pattern = "\"", replacement = "'", fixed = TRUE)
+        ## a bare & or < is invalid XML; leave entities the user wrote alone
+        val <- gsub("&(?!#?\\w+;)", "&amp;", val, perl = TRUE)
+        val <- gsub("<", "&lt;", val, fixed = TRUE)
         val <- paste0('" value = "', val, '" ')
       }
       filterXML <- paste0("<Filter name = \"", filter, val, "/>")

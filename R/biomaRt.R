@@ -195,11 +195,12 @@ listMarts <- function(
     request,
     if (ensemblRedirect && is_ensembl) "yes" else "no"
   )
-  cache <- .biomartCacheLocation()
-  bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
-
   static <- .parquetMetadata(request, backend, "registry")
   useCache <- useCache && is.null(static)
+  if (useCache) {
+    cache <- .biomartCacheLocation()
+    bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+  }
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     marts <- .readFromCache(bfc, cache_entry)
   } else {
@@ -509,9 +510,6 @@ listDatasets <- function(mart, verbose = FALSE, useCache = TRUE) {
   }
 
   cache_entry <- .hashStrings("datasets", martBM(mart), martHost(mart))
-  cache <- .biomartCacheLocation()
-  bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
-
   static <- .parquetMetadata(
     martHost(mart),
     martBackend(mart),
@@ -519,6 +517,10 @@ listDatasets <- function(mart, verbose = FALSE, useCache = TRUE) {
     mart = martBM(mart)
   )
   useCache <- useCache && is.null(static)
+  if (useCache) {
+    cache <- .biomartCacheLocation()
+    bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+  }
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     res <- .readFromCache(bfc, cache_entry)
   } else {
@@ -617,9 +619,6 @@ bmVersion <- function(mart, verbose = FALSE) {
     martDataset(mart),
     martHost(mart)
   )
-  cache <- .biomartCacheLocation()
-  bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
-
   static <- .parquetMetadata(
     martHost(mart),
     martBackend(mart),
@@ -627,6 +626,10 @@ bmVersion <- function(mart, verbose = FALSE) {
     dataset = martDataset(mart)
   )
   useCache <- useCache && is.null(static)
+  if (useCache) {
+    cache <- .biomartCacheLocation()
+    bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
+  }
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     return(.readFromCache(bfc, cache_entry))
   }
@@ -1356,8 +1359,9 @@ getLDS <- function(
     }
   }
 
-  if (.usesParquet(mart)) {
-    .useServer(mart, "linked datasets")
+  if (.usesParquet(mart) || .usesParquet(martL)) {
+    strict <- martBackend(martL) == "parquet"
+    .useServer(if (strict) martL else mart, "linked datasets")
   }
 
   xmlQuery <- sprintf(

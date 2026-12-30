@@ -155,6 +155,19 @@ listEnsemblArchives <- function(fetch = TRUE) {
     )
   }
 
+  ## the files are cached on their own, and need no request to Ensembl
+  if (is.null(mart)) {
+    host <- .constructEnsemblURL(version = version, GRCh = GRCh)
+    if (!is.null(.parquetRelease(host))) {
+      return(.listMarts(
+        host = host,
+        port = .guess_port(host),
+        http_config = list(),
+        ensemblRedirect = TRUE
+      ))
+    }
+  }
+
   if (!is.null(version)) {
     version_num <- version
   } else if (!is.null(GRCh)) {
