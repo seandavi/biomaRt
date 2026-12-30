@@ -163,6 +163,7 @@ listMarts <- function(
   useCache = TRUE
 ) {
   request <- NULL
+  backend <- .backendOption()
   if (is.null(mart)) {
     host <- .cleanHostURL(host)
     request <- paste0(
@@ -178,6 +179,7 @@ listMarts <- function(
   } else if (is(mart, "Mart")) {
     request <- martHost(mart)
     http_config <- martHTTPConfig(mart)
+    backend <- martBackend(mart)
   } else {
     stop(
       mart,
@@ -196,16 +198,19 @@ listMarts <- function(
   cache <- .biomartCacheLocation()
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
 
+  static <- .parquetMetadata(request, backend, "registry")
+  useCache <- useCache && is.null(static)
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     marts <- .readFromCache(bfc, cache_entry)
   } else {
-    registry <- bmRequest(
-      request = request,
-      http_config = http_config,
-      verbose = verbose,
-      type = "registry",
-      redirect = if (!ensemblRedirect && is_ensembl) "no" else "yes"
-    )
+    registry <- static %||%
+      bmRequest(
+        request = request,
+        http_config = http_config,
+        verbose = verbose,
+        type = "registry",
+        redirect = if (!ensemblRedirect && is_ensembl) "no" else "yes"
+      )
 
     ## check this looks like the MartRegistry XML, otherwise throw an error
     if (!grepl(x = registry, pattern = "^\n*<MartRegistry>")) {
@@ -423,7 +428,8 @@ useMart <- function(
     vschema = marts$vschema[mindex],
     version = version,
     host = paste0(host, ":", port, marts$path[mindex], redirect),
-    http_config = http_config
+    http_config = http_config,
+    backend = .backendOption()
   )
 
   if (verbose) {
@@ -506,16 +512,24 @@ listDatasets <- function(mart, verbose = FALSE, useCache = TRUE) {
   cache <- .biomartCacheLocation()
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
 
+  static <- .parquetMetadata(
+    martHost(mart),
+    martBackend(mart),
+    "datasets",
+    mart = martBM(mart)
+  )
+  useCache <- useCache && is.null(static)
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     res <- .readFromCache(bfc, cache_entry)
   } else {
-    bmResult <- bmRequest(
-      request = martHost(mart),
-      http_config = martHTTPConfig(mart),
-      verbose = verbose,
-      type = "datasets",
-      mart = martBM(mart)
-    )
+    bmResult <- static %||%
+      bmRequest(
+        request = martHost(mart),
+        http_config = martHTTPConfig(mart),
+        verbose = verbose,
+        type = "datasets",
+        mart = martBM(mart)
+      )
     txt <- scan(
       text = bmResult,
       sep = "\t",
@@ -606,19 +620,27 @@ bmVersion <- function(mart, verbose = FALSE) {
   cache <- .biomartCacheLocation()
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
 
+  static <- .parquetMetadata(
+    martHost(mart),
+    martBackend(mart),
+    type,
+    dataset = martDataset(mart)
+  )
+  useCache <- useCache && is.null(static)
   if (useCache && .useCache(bfc, cacheEntry = cache_entry, numDays = 7L)) {
     return(.readFromCache(bfc, cache_entry))
   }
 
-  attrfilt <- bmRequest(
-    request = martHost(mart),
-    http_config = martHTTPConfig(mart),
-    verbose = verbose,
-    type = type,
-    dataset = martDataset(mart),
-    mart = martBM(mart),
-    virtualSchema = martVSchema(mart)
-  )
+  attrfilt <- static %||%
+    bmRequest(
+      request = martHost(mart),
+      http_config = martHTTPConfig(mart),
+      verbose = verbose,
+      type = type,
+      dataset = martDataset(mart),
+      mart = martBM(mart),
+      virtualSchema = martVSchema(mart)
+    )
   attrfiltParsed <- read.table(
     text = attrfilt,
     sep = "\t",
@@ -745,6 +767,7 @@ useDataset <- function(dataset, mart, verbose = FALSE, useCache = TRUE) {
 
   dataset <- checkDataset(dataset = dataset, mart = mart, useCache = useCache)
   martDataset(mart) <- dataset
+  .checkBackend(mart)
 
   if (verbose) {
     message("Checking attributes ...", appendLF = FALSE)
@@ -1076,6 +1099,10 @@ getBM <- function(
     }
   }
 
+  ## queries on local tables are faster than looking up a cached result
+  parquet <- .parquetCovers(mart, attributes, filters)
+  useCache <- useCache && !parquet
+
   ## determine if we should use the results cache
   if (useCache) {
     cache <- .biomartCacheLocation()
@@ -1154,7 +1181,15 @@ getBM <- function(
       tempdir(),
       paste0("biomaRt_tmp_", chunk_hash, ".rds")
     )
-    if (file.exists(tf)) {
+    if (parquet) {
+      result <- .processResults(
+        .queryParquet(mart, fullXmlQuery),
+        mart = mart,
+        quote = quote,
+        numAttributes = length(attributes),
+        refetch = FALSE
+      )
+    } else if (file.exists(tf)) {
       result <- readRDS(tf)
     } else {
       postRes <- .submitQueryXML(
@@ -1319,6 +1354,10 @@ getLDS <- function(
         "\nPlease use the function 'listFilters' to get valid filter names"
       )
     }
+  }
+
+  if (.usesParquet(mart)) {
+    .useServer(mart, "linked datasets")
   }
 
   xmlQuery <- sprintf(

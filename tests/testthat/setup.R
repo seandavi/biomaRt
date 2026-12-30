@@ -4,6 +4,11 @@ library(httptest2)
 # httptest2_request errors instead of recording live responses.
 .mockPaths(testthat::test_path("all_200"))
 use_mock_api()
+# The recorded fixtures are server responses; test_parquet.R covers the tables.
+withr::local_options(
+  biomaRt.backend = "http",
+  .local_envir = testthat::teardown_env()
+)
 withr::defer(stop_mocking(), envir = testthat::teardown_env())
 
 # Keep test caches out of the user's BiocFileCache.

@@ -285,7 +285,8 @@
   hostURLsep = "?",
   fullXmlQuery,
   quote = "\"",
-  numAttributes
+  numAttributes,
+  refetch = TRUE
 ) {
   ## we expect only a character vector of length 1
   if (!is.character(postRes) || length(postRes) != 1L) {
@@ -313,6 +314,19 @@
       check.names = FALSE
     ),
     error = function(e) {
+      if (!refetch) {
+        ## a stray quote; the HTML version would also be all character
+        return(read.table(
+          text = postRes,
+          sep = "\t",
+          header = TRUE,
+          quote = "",
+          comment.char = "",
+          colClasses = "character",
+          na.strings = character(),
+          check.names = FALSE
+        ))
+      }
       ## if the error relates to number of element, try reading HTML version
       if (!grepl(x = e, pattern = "line [0-9]+ did not have [0-9]+ elements")) {
         stop(e)

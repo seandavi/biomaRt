@@ -10,12 +10,14 @@ Mart <- setClass(
     dataset = "character",
     filters = "data.frame",
     attributes = "data.frame",
-    http_config = "list"
+    http_config = "list",
+    backend = "character"
   ),
   prototype(
     dataset = "",
     vschema = "default",
     version = "",
-    http_config = list()
+    http_config = list(),
+    backend = "http"
   )
 )

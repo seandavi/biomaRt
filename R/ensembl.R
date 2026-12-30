@@ -441,7 +441,10 @@ useEnsembl <- function(
 
   port <- .guess_port(host)
 
-  if (grepl(x = host, pattern = "www|useast|asia")) {
+  if (
+    grepl(x = host, pattern = "www|useast|asia") &&
+      is.null(.parquetRelease(host))
+  ) {
     marts <- .listEnsembl(version = version, GRCh = GRCh)
   } else {
     marts <- .listMarts(
@@ -480,7 +483,8 @@ useEnsembl <- function(
     vschema = "default",
     version = version,
     host = paste0(host, ":", port, "/biomart/martservice", redirect),
-    http_config = http_config
+    http_config = http_config,
+    backend = .backendOption()
   )
 
   if (!missing(dataset)) {

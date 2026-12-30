@@ -177,13 +177,21 @@
 #' effects. [biomartCacheInfo()] prints the location of the cache, along
 #' with the number of files and their total size on disk.
 #' [biomartCacheClear()] will delete the current contents of the cache.
+#' @param tables Also delete the Ensembl tables downloaded by the Parquet
+#' backend? See [parquet-backend].
 #' @author Mike Smith
 #' @keywords IO
 #'
 #' @name biomartCache
 #' @importFrom BiocFileCache removebfc
 #' @export
-biomartCacheClear <- function() {
+biomartCacheClear <- function(tables = FALSE) {
+  if (tables) {
+    removebfc(
+      BiocFileCache::BiocFileCache(.parquetCacheLocation(), ask = FALSE),
+      ask = FALSE
+    )
+  }
   cache <- .biomartCacheLocation()
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)
   removebfc(bfc, ask = FALSE)
@@ -214,6 +222,23 @@ biomartCacheInfo <- function() {
     )
   } else {
     message("biomaRt cache uninitialized\n", "- Location: ", cache)
+  }
+  tables <- list.files(.parquetCacheLocation(), full.names = TRUE)
+  if (length(tables) > 0) {
+    message(
+      "Ensembl tables\n",
+      "- Location: ",
+      .parquetCacheLocation(),
+      "\n",
+      "- No. of files: ",
+      length(tables),
+      "\n",
+      "- Total size: ",
+      format(
+        structure(sum(file.size(tables)), class = "object_size"),
+        units = "auto"
+      )
+    )
   }
   return(invisible(cache))
 }

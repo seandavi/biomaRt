@@ -6,9 +6,13 @@
 \alias{biomartCacheInfo}
 \title{\pkg{biomaRt} result caching}
 \usage{
-biomartCacheClear()
+biomartCacheClear(tables = FALSE)
 
 biomartCacheInfo()
+}
+\arguments{
+\item{tables}{Also delete the Ensembl tables downloaded by the Parquet
+backend? See \link{parquet-backend}.}
 }
 \value{
 These functions do not return anything and are called for their side

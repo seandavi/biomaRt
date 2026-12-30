@@ -24,7 +24,14 @@ setMethod("show", signature(object = "Mart"), function(object) {
     no = "  No dataset selected."
   )
 
-  res <- paste("Object of class 'Mart':", dbase, dset, sep = "\n")
+  source <- if (tryCatch(.usesParquet(object), error = function(e) FALSE)) {
+    "  Answered from Parquet files, not Ensembl's server"
+  }
+
+  res <- paste(
+    c("Object of class 'Mart':", dbase, dset, source),
+    collapse = "\n"
+  )
   cat(res)
 })
 
@@ -103,6 +110,11 @@ setMethod("martHTTPConfig", signature("Mart"), function(obj) {
   config <- do.call(c, obj@http_config) %||% list()
   return(config)
 })
+
+## The option biomaRt.backend when the mart was created. Mart objects saved by older versions have no such slot.
+martBackend <- function(mart) {
+  if (methods::.hasSlot(mart, "backend")) mart@backend else "http"
+}
 
 #####################################################################
 ## new wrappers to enable keys, columns, select and keytypes
