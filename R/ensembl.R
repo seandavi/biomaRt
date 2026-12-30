@@ -156,7 +156,11 @@ listEnsemblArchives <- function(fetch = TRUE) {
   }
 
   ## the files are cached on their own, and need no request to Ensembl
-  if (is.null(mart)) {
+  if (!is.null(mart)) {
+    if (martBackend(mart) != "http") {
+      return(.listMarts(mart = mart, ensemblRedirect = TRUE))
+    }
+  } else if (.backendOption() != "http") {
     host <- .constructEnsemblURL(version = version, GRCh = GRCh)
     if (!is.null(.parquetRelease(host))) {
       return(.listMarts(

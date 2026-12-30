@@ -1359,8 +1359,8 @@ getLDS <- function(
     }
   }
 
-  if (.usesParquet(mart) || .usesParquet(martL)) {
-    strict <- martBackend(martL) == "parquet"
+  strict <- martBackend(martL) == "parquet"
+  if (strict || martBackend(mart) == "parquet" || .usesParquet(mart)) {
     .useServer(if (strict) martL else mart, "linked datasets")
   }
 

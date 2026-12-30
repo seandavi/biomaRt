@@ -1,6 +1,6 @@
 .getEnsemblSSL <- function() {
   cache <- .biomartCacheLocation()
-  if (!dir.exists(cache)) {
+  if (!file.exists(file.path(cache, "BiocFileCache.sqlite"))) {
     return(list())
   }
   bfc <- BiocFileCache::BiocFileCache(cache, ask = FALSE)

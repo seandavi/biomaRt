@@ -60,8 +60,8 @@ NULL
   ),
   "grch37-111" = list(
     repo = "Bioconductor/ensembl-grch37-111",
-    commit = "a9fd9636f365ed87be637b79e5969a960ba45cf7",
-    index = "230bfb57963615f6830583f3d74af0760c36725defe84748f006a5f2ac56cca5"
+    commit = "d8dbd7f604b200ed838bdb834e8432467c35c488",
+    index = "48d667a17d0d21ac99e922ca4e321f6cfb7a898ce7d50df4e12c076062d7b1ef"
   )
 )
 
