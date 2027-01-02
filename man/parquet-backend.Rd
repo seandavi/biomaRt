@@ -17,9 +17,9 @@ cache of query results. Most are small; the largest human one is 87 MB. See
 \code{biomartCacheClear(tables = TRUE)} to delete them.
 
 Available datasets are human, mouse, rat, zebrafish, \emph{Drosophila},
-\emph{C. elegans} and yeast in Ensembl 116, and human on GRCh37 as of Ensembl 111.
+\emph{C. elegans} and yeast, and human on GRCh37, all from Ensembl 116.
 Requests to \code{www.ensembl.org}, its mirrors and \code{jun2026.archive.ensembl.org}
-use the first group; requests to \code{grch37.ensembl.org} use the second.
+use the current assemblies; requests to \code{grch37.ensembl.org} use GRCh37.
 Sequences and \code{\link[=getLDS]{getLDS()}} still need Ensembl's server.
 }
 \section{Options}{
@@ -33,7 +33,7 @@ printing the object shows which source it uses. A failed download is always
 an error, never a reason to switch.}
 \item{\code{biomaRt.parquet_source}}{A directory with a local copy of the files,
 for use without internet access. It holds one folder per release, named as
-on Hugging Face: \code{ensembl-116}, \code{ensembl-grch37-111}.}
+on Hugging Face: \code{ensembl-116}, \code{ensembl-grch37-116}.}
 }
 }
 
